@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Powered Sustainable Packaging Optimization System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --green-900: #1a3d2b;
+    --green-700: #2d6a4f;
+    --green-500: #40916c;
+    --green-400: #52b788;
+    --green-300: #74c69d;
+    --green-100: #d8f3dc;
+    --green-50: #f0faf2;
+    --accent: #95d5b2;
+    --gold: #c9a84c;
+    --bg: #f7f9f7;
+    --card-bg: #ffffff;
+    --text-dark: #1a2e1e;
+    --text-muted: #5a7065;
+    --shadow: 0 4px 24px rgba(40,100,60,0.09);
+    --shadow-lg: 0 8px 40px rgba(40,100,60,0.15);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: linear-gradient(135deg, var(--green-900) 0%, var(--green-700) 60%, var(--green-500) 100%);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle at 80% 20%, rgba(149,213,178,.18) 0%, transparent 60%),
+                      radial-gradient(circle at 15% 80%, rgba(45,106,79,.35) 0%, transparent 50%);
+  }
+  .site-header::after {
+    content: '🌿';
+    position: absolute; right: 5%; top: 50%;
+    transform: translateY(-50%);
+    font-size: 120px; opacity: .08;
+    pointer-events: none;
+  }
+  .header-inner {
+    position: relative; z-index: 1;
+    padding: 36px 0 32px;
+  }
+  .header-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 50px;
+    padding: 5px 14px;
+    font-size: 0.78rem; font-weight: 500; color: var(--accent);
+    letter-spacing: .5px; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .header-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+    font-weight: 700; color: #fff;
+    line-height: 1.2; margin-bottom: 10px;
+  }
+  .header-sub {
+    color: var(--accent); font-size: 0.95rem; font-weight: 400;
+    opacity: .9;
+  }
+
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 20px;
+  }
+  .section-label .icon-wrap {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: var(--green-100); display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .section-label h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-weight: 600; margin: 0;
+    color: var(--green-900);
+  }
+  .section-label .desc {
+    font-size: 0.8rem; color: var(--text-muted); margin: 0;
+  }
+
+  /* ── CARDS ── */
+  .eco-card {
+    background: var(--card-bg);
+    border: none;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    transition: box-shadow .25s;
+  }
+  .eco-card:hover { box-shadow: var(--shadow-lg); }
+
+  /* ── FORM ── */
+  .form-label {
+    font-size: 0.82rem; font-weight: 600; color: var(--green-700);
+    text-transform: uppercase; letter-spacing: .4px; margin-bottom: 7px;
+  }
+  .form-select, .form-control {
+    border: 1.5px solid #dde8e0;
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 0.92rem;
+    color: var(--text-dark);
+    background-color: var(--green-50);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .form-select:focus, .form-control:focus {
+    border-color: var(--green-400);
+    box-shadow: 0 0 0 3px rgba(82,183,136,.18);
+    background-color: #fff;
+  }
+  .btn-eco-primary {
+    background: linear-gradient(135deg, var(--green-500), var(--green-700));
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 13px 28px; font-weight: 600; font-size: 0.95rem;
+    letter-spacing: .3px;
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+    box-shadow: 0 4px 16px rgba(64,145,108,.4);
+  }
+  .btn-eco-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(64,145,108,.5);
+    color: #fff;
+  }
+  .btn-eco-primary:active { transform: translateY(0); }
+  .btn-eco-danger {
+    color: #c0392b; border: 2px solid #e74c3c;
+    border-radius: var(--radius-sm);
+    padding: 11px 28px; font-weight: 600; font-size: 0.95rem;
+    background: transparent;
+    transition: all .15s;
+  }
+  .btn-eco-danger:hover {
+    background: #e74c3c; color: #fff;
+    box-shadow: 0 4px 16px rgba(231,76,60,.3);
+  }
+
+  /* ── RESULTS SECTION ── */
+  #resultsSection { display: none; }
+
+  /* ── EXPORT ── */
+  .export-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    background: var(--card-bg); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 16px 24px; margin-bottom: 24px;
+  }
+  .export-bar .export-label {
+    font-size: 0.88rem; font-weight: 600; color: var(--text-muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .export-bar .export-label span { font-size: 1.1rem; }
+  .btn-export {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: var(--radius-sm); padding: 10px 20px;
+    font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    transition: all .2s; border: 2px solid transparent;
+  }
+  .btn-export-pdf {
+    background: #fff0f0; color: #c0392b; border-color: #e74c3c;
+  }
+  .btn-export-pdf:hover { background: #e74c3c; color: #fff; box-shadow: 0 4px 14px rgba(231,76,60,.3); }
+  .btn-export-excel {
+    background: #f0fff4; color: #1a7a3e; border-color: #27ae60;
+  }
+  .btn-export-excel:hover { background: #27ae60; color: #fff; box-shadow: 0 4px 14px rgba(39,174,96,.3); }
+  .export-toast {
+    position: fixed; bottom: 28px; right: 28px; z-index: 9000;
+    background: var(--green-900); color: var(--accent);
+    padding: 12px 22px; border-radius: var(--radius-sm);
+    font-size: 0.88rem; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    transform: translateY(80px); opacity: 0;
+    transition: all .35s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+  }
+  .export-toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── TABLE ── */
+  .eco-table { border-collapse: separate; border-spacing: 0; width: 100%; }
+  .eco-table thead th {
+    background: var(--green-900); color: var(--accent);
+    font-size: 0.78rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .5px; padding: 14px 16px;
+  }
+  .eco-table thead th:first-child { border-radius: 10px 0 0 0; }
+  .eco-table thead th:last-child { border-radius: 0 10px 0 0; }
+  .eco-table tbody tr {
+    transition: background .15s;
+    border-bottom: 1px solid #eef2ee;
+  }
+  .eco-table tbody tr:hover { background: var(--green-50); }
+  .eco-table tbody td { padding: 13px 16px; font-size: 0.92rem; }
+  .rank-badge {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.85rem;
+  }
+  .rank-1 { background: #ffd700; color: #7a5c00; }
+  .rank-2 { background: #c0c0c0; color: #4a4a4a; }
+  .rank-3 { background: #cd7f32; color: #fff; }
+  .rank-4, .rank-5 { background: var(--green-100); color: var(--green-700); }
+  .best-row { background: linear-gradient(90deg, rgba(116,198,157,.18) 0%, rgba(116,198,157,.05) 100%) !important; }
+  .best-row td:first-child { border-left: 4px solid var(--green-400); }
+  .score-pill {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.82rem; font-weight: 600;
+  }
+  .score-high { background: var(--green-100); color: var(--green-700); }
+  .score-mid { background: #fff3cd; color: #856404; }
+  .score-low { background: #fde8e8; color: #c0392b; }
+
+  /* ── KPI CARDS ── */
+  .kpi-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 22px 24px;
+    border-top: 4px solid transparent;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .kpi-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .kpi-card.green-top { border-top-color: var(--green-400); }
+  .kpi-card.gold-top { border-top-color: var(--gold); }
+  .kpi-card.teal-top { border-top-color: #06b6d4; }
+  .kpi-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 14px;
+  }
+  .kpi-icon.green { background: var(--green-100); }
+  .kpi-icon.gold { background: #fef3cd; }
+  .kpi-icon.teal { background: #cffafe; }
+  .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+  .kpi-value { font-size: 2rem; font-weight: 700; color: var(--green-900); line-height: 1.1; margin: 4px 0; }
+  .kpi-trend { font-size: 0.82rem; font-weight: 500; }
+  .kpi-trend.positive { color: var(--green-500); }
+  .kpi-bar { height: 6px; border-radius: 3px; background: #eee; margin-top: 12px; overflow: hidden; }
+  .kpi-bar-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .kpi-bar-fill.green { background: linear-gradient(90deg, var(--green-400), var(--green-300)); }
+  .kpi-bar-fill.gold { background: linear-gradient(90deg, var(--gold), #f0c04c); }
+  .kpi-bar-fill.teal { background: linear-gradient(90deg, #0891b2, #22d3ee); }
+
+  /* ── CHARTS ── */
+  .chart-card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+  .chart-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 600; color: var(--green-900); margin-bottom: 4px;
+  }
+  .chart-sub { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 18px; }
+
+  /* ── LOADING ── */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,61,43,.85);
+    z-index: 9999; display: none;
+    align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  }
+  .loading-overlay.active { display: flex; }
+  .spinner-eco {
+    width: 56px; height: 56px; border-radius: 50%;
+    border: 4px solid rgba(149,213,178,.3);
+    border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--accent); font-size: 1rem; font-weight: 500; letter-spacing: .5px; }
+
+  /* ── MISC ── */
+  .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--green-200), transparent); margin: 8px 0; }
+  .fade-in { animation: fadeUp .5s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .stagger-1 { animation-delay: .1s; }
+  .stagger-2 { animation-delay: .2s; }
+  .stagger-3 { animation-delay: .3s; }
+  .stagger-4 { animation-delay: .4s; }
+
+  /* ── EXPORT BUTTONS ── */
+  .btn-export-pdf {
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 11px 22px; font-weight: 600; font-size: 0.88rem;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(192,57,43,.35);
+  }
+  .btn-export-pdf:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(192,57,43,.45); color: #fff; }
+  .btn-export-excel {
+    background: linear-gradient(135deg, #1a7a4a, #27ae60);
+    color: #fff; border: none; border-radius: var(--radius-sm);
+    padding: 11px 22px; font-weight: 600; font-size: 0.88rem;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(39,174,96,.35);
+  }
+  .btn-export-excel:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(39,174,96,.45); color: #fff; }
+  .export-bar {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--green-400);
+  }
+  .export-bar .export-info { font-size: 0.88rem; color: var(--text-muted); }
+  .export-bar .export-info strong { color: var(--green-700); }
+  footer { background: var(--green-900); color: rgba(149,213,178,.7); text-align: center; padding: 18px; font-size: 0.82rem; }
+</style>
+</head>
+<body>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner-eco"></div>
+  <div class="loading-text">AI analyzing packaging options…</div>
+</div>
+
+<!-- Export Toast -->
+<div class="export-toast" id="exportToast"></div>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="container">
+    <div class="header-inner">
+      <div class="header-badge">🤖 AI-Powered System</div>
+      <h1 class="header-title">AI-Powered Sustainable<br>Packaging Optimization System</h1>
+      <p class="header-sub">Data-driven eco-packaging recommendations to reduce carbon footprint and costs</p>
+
+    </div>
+  </div>
+</header>
+
+<main class="container py-4">
+
+  <!-- INPUT FORM -->
+  <div class="eco-card mb-4 fade-in">
+    <div class="section-label">
+      <div class="icon-wrap">📦</div>
+      <div>
+        <h2>Product Configuration</h2>
+        <p class="desc">Configure your product parameters for AI-powered recommendations</p>
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-4 col-lg-2">
+        <label class="form-label">Product Category</label>
+        <select class="form-select" id="productCategory">
+          <option value="">Select…</option>
+          <option>Food</option>
+          <option>Electronics</option>
+          <option>Cosmetics</option>
+          <option>Apparel</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <label class="form-label">Fragility Level</label>
+        <select class="form-select" id="fragilityLevel">
+          <option value="">Select…</option>
+          <option>Low</option>
+          <option>Medium</option>
+          <option>High</option>
+        </select>
+      </div>
+      <div class="col-md-4 col-lg-2">
+        <label class="form-label">Shipping Type</label>
+        <select class="form-select" id="shippingType">
+          <option value="">Select…</option>
+          <option>Local</option>
+          <option>Domestic</option>
+          <option>International</option>
+        </select>
+      </div>
+
+      </div>
+      <div class="col-md-8 col-lg-4 d-flex align-items-end gap-2 flex-wrap">
+        <button class="btn btn-eco-primary flex-fill" onclick="getRecommendations()">
+          🌱 Get AI Recommendations
+        </button>
+        <button class="btn btn-eco-danger" onclick="clearHistory()">🗑 Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsSection">
+
+    <!-- Export Bar -->
+    <div class="export-bar fade-in">
+      <div class="export-label"><span>📄</span> Export Recommendation Report</div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn-export btn-export-pdf" onclick="exportPDF()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/><path d="M4.603 14.087a.81.81 0 0 1-.438-.42c-.195-.388-.13-.776.08-1.102.198-.307.526-.568.897-.787a7.7 7.7 0 0 1 1.482-.645 20 20 0 0 0 1.062-2.227 7.3 7.3 0 0 1-.43-1.295c-.086-.4-.119-.796-.046-1.136.075-.354.274-.672.65-.823.192-.077.4-.12.602-.077a.7.7 0 0 1 .477.365c.088.164.12.356.127.538.007.188-.012.396-.047.614-.084.51-.27 1.134-.52 1.794a11 11 0 0 0 .98 1.686 5.8 5.8 0 0 1 1.334.05c.364.065.734.195.96.465.12.144.193.32.2.518.007.192-.047.382-.138.563a1.04 1.04 0 0 1-.354.416.86.86 0 0 1-.51.138c-.331-.014-.654-.196-.933-.417a5.7 5.7 0 0 1-.911-.95 11.7 11.7 0 0 0-1.997.406 11.3 11.3 0 0 1-1.02 1.51c-.292.35-.609.656-.927.787a.8.8 0 0 1-.58.029m1.379-1.901q-.25.115-.459.238c-.328.194-.541.383-.647.547-.094.145-.096.25-.04.361q.016.032.026.044l.035-.012c.137-.056.355-.235.635-.572a8 8 0 0 0 .45-.606m1.64-1.33a13 13 0 0 1 1.01-.193 12 12 0 0 1-.51-.858 21 21 0 0 1-.5 1.05zm2.446.45q.226.245.435.41c.24.19.407.253.498.256a.107.107 0 0 0 .07-.015.307.307 0 0 0 .094-.125.436.436 0 0 0 .059-.2.095.095 0 0 0-.026-.063c-.052-.062-.2-.152-.518-.209a4 4 0 0 0-.612-.053zM8.078 7.8a7 7 0 0 0 .2-.828q.046-.282.038-.465a.6.6 0 0 0-.032-.198.5.5 0 0 0-.145.04c-.087.035-.158.106-.196.283-.04.192-.03.469.046.822q.036.167.09.346z"/></svg>
+          Export as PDF
+        </button>
+        <button class="btn-export btn-export-excel" onclick="exportExcel()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M14 14V4.5L9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2M9.5 3A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z"/><path d="M4.5 12.5A.5.5 0 0 1 5 12h3a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m0-2A.5.5 0 0 1 5 10h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5m1.639-3.708 1.33 1.781 1.33-1.78.935.15-1.861 2.548 1.861 2.548-.935.15-1.33-1.78-1.33 1.78-.935-.15 1.861-2.548-1.861-2.548z"/></svg>
+          Export as Excel
+        </button>
+      </div>
+    </div>
+
+  <!-- EXPORT BAR -->
+    <div class="export-bar fade-in">
+      <div class="export-info">
+        <strong>📋 Recommendation Report Ready</strong> — Export your full AI analysis including materials table, KPI metrics, and charts
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn-export-excel" onclick="exportExcel()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM8.5 17l1.5-2.5L8.5 12H10l.75 1.5L11.5 12H13l-1.5 2.5L13 17h-1.5l-.75-1.5-.75 1.5H8.5zm5.5 0v-5h1v4h2v1h-3z"/></svg>
+          Export Excel
+        </button>
+        <button class="btn-export-pdf" onclick="exportPDF()">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 1.5L18.5 9H13V3.5zM9 13h1.5c.8 0 1.5.7 1.5 1.5S11.3 16 10.5 16H10v1.5H9V13zm1 2h.5c.3 0 .5-.2.5-.5s-.2-.5-.5-.5H10v1zm3-2h1.5c.6 0 1 .2 1.3.5.3.3.4.7.4 1.1 0 .5-.2 1-.5 1.3-.3.3-.8.6-1.4.6H12V13zm1 3h.3c.3 0 .5-.1.7-.3.2-.2.3-.5.3-.8 0-.3-.1-.5-.2-.7-.2-.2-.4-.2-.7-.2H13v2zm3.5-3h2.5v1H17.5v1H19v1h-1.5v1.5H17V13z"/></svg>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Top 5 Materials Table -->
+    <div class="eco-card mb-4 fade-in">
+      <div class="section-label">
+        <div class="icon-wrap">🏆</div>
+        <div>
+          <h2>Top 5 Eco-Friendly Materials</h2>
+          <p class="desc">Ranked by composite AI score — lower CO₂ is better, higher suitability is better</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="eco-table" id="materialsTable">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Material Name</th>
+              <th>CO₂ Score</th>
+              <th>Cost Score</th>
+              <th>Suitability Score</th>
+              <th>Final Score</th>
+            </tr>
+          </thead>
+          <tbody id="materialsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KPI Dashboard -->
+    <div class="section-label mt-2 mb-3 fade-in stagger-1">
+      <div class="icon-wrap">📊</div>
+      <div>
+        <h2>Business Intelligence Dashboard</h2>
+        <p class="desc">Real-time sustainability and cost performance indicators</p>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="kpi-card green-top fade-in stagger-1">
+          <div class="kpi-icon green">🌍</div>
+          <div class="kpi-label">CO₂ Reduction</div>
+          <div class="kpi-value" id="kpiCO2">—</div>
+          <div class="kpi-trend positive" id="kpiCO2Trend">↑ vs conventional packaging</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill green" id="kpiCO2Bar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="kpi-card gold-top fade-in stagger-2">
+          <div class="kpi-icon gold">💰</div>
+          <div class="kpi-label">Estimated Cost Savings</div>
+          <div class="kpi-value" id="kpiCost">—</div>
+          <div class="kpi-trend positive" id="kpiCostTrend">↑ annual projected savings</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill gold" id="kpiCostBar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="kpi-card teal-top fade-in stagger-3">
+          <div class="kpi-icon teal">♻️</div>
+          <div class="kpi-label">Sustainability Improvement</div>
+          <div class="kpi-value" id="kpiSustain">—</div>
+          <div class="kpi-trend positive" id="kpiSustainTrend">↑ composite eco-score</div>
+          <div class="kpi-bar"><div class="kpi-bar-fill teal" id="kpiSustainBar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="chart-card fade-in stagger-1">
+          <div class="chart-title">📊 Final Score Comparison</div>
+          <div class="chart-sub">Top 5 materials ranked by composite AI final score</div>
+          <canvas id="barChart" height="220"></canvas>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="chart-card fade-in stagger-2">
+          <div class="chart-title">📈 Cost & CO₂ Trend Analysis</div>
+          <div class="chart-sub">Score trends across materials — lower CO₂ is preferred</div>
+          <canvas id="lineChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Radar Chart -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-8 offset-lg-2">
+        <div class="chart-card fade-in stagger-3">
+          <div class="chart-title">🕸 Multi-Attribute Radar — Top 3 Materials</div>
+          <div class="chart-sub">Strength, Recyclability, Biodegradability, Cost Efficiency, CO₂ Efficiency</div>
+          <canvas id="radarChart" height="260"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /resultsSection -->
+
+</main>
+
+<footer>
+  AI-Powered Sustainable Packaging Optimization System &nbsp;·&nbsp; Built with ♻️ in mind
+</footer>
+
+<script>
+let lastMaterials = [];
+let lastInputs    = {};
+let barChart, lineChart, radarChart;
+
+/* ─── MAIN: Fetch from Flask API ─── */
+async function getRecommendations() {
+  const cat  = document.getElementById('productCategory').value;
+  const frag = document.getElementById('fragilityLevel').value;
+  const ship = document.getElementById('shippingType').value;
+
+  if (!cat || !frag || !ship) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  document.getElementById('loadingOverlay').classList.add('active');
+
+  try {
+    const response = await fetch("http://127.0.0.1:5000/recommend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_category: cat,
+        fragility: frag,
+        shipping_type: ship,
+        sustainability_priority: "High"
+      })
+    });
+
+    const data = await response.json();
+    document.getElementById('loadingOverlay').classList.remove('active');
+
+    if (!data.top_materials || data.top_materials.length === 0) {
+      document.getElementById("materialsBody").innerHTML =
+        `<tr><td colspan="6" style="text-align:center;color:#c0392b;font-weight:600">
+          ❌ No eco-friendly materials found for this configuration
+        </td></tr>`;
+      document.getElementById('resultsSection').style.display = "block";
+      return;
+    }
+
+    lastMaterials = data.top_materials;
+    lastInputs    = { cat, frag, ship };
+
+    renderTable(data.top_materials);
+    renderKPIs(data.top_materials, data.baseline_co2, data.baseline_cost);
+    renderCharts(data.top_materials);
+
+    const rs = document.getElementById('resultsSection');
+    rs.style.display = "block";
+    rs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (error) {
+    document.getElementById('loadingOverlay').classList.remove('active');
+    alert("Server error. Make sure Flask is running on http://127.0.0.1:5000");
+  }
+}
+
+/* ─── TABLE ─── */
+function getScoreClass(s) {
+  if (s >= 80) return 'score-high';
+  if (s >= 65) return 'score-mid';
+  return 'score-low';
+}
+
+function renderTable(materials) {
+  const tbody = document.getElementById('materialsBody');
+  tbody.innerHTML = materials.map((m, i) => `
+    <tr class="${i === 0 ? 'best-row' : ''}">
+      <td><span class="rank-badge rank-${i+1}">${i+1}</span></td>
+      <td><strong>${m.material_name}</strong>${i === 0 ? ' <span class="badge" style="background:var(--green-400);font-size:.7rem">★ Best</span>' : ''}</td>
+      <td><span class="score-pill ${getScoreClass(m.co2_score)}">${m.co2_score}</span></td>
+      <td><span class="score-pill ${getScoreClass(m.cost_score)}">${m.cost_score}</span></td>
+      <td><span class="score-pill ${getScoreClass(m.suitability_score)}">${m.suitability_score}</span></td>
+      <td><strong style="color:var(--green-700);font-size:1rem">${m.final_score}</strong></td>
+    </tr>
+  `).join('');
+}
+
+/* ─── KPIs ─── */
+function renderKPIs(materials, baseline_co2, baseline_cost) {
+  const best = materials[0];
+
+  const co2Reduction = ((baseline_co2 - best.co2_score) / baseline_co2 * 100).toFixed(1);
+  const costSavings  = (baseline_cost - best.cost_score).toFixed(2);
+  const sustainScore = best.suitability_score.toFixed(2);
+
+  document.getElementById('kpiCO2').textContent     = co2Reduction + '%';
+  document.getElementById('kpiCost').textContent    = costSavings;
+  document.getElementById('kpiSustain').textContent = sustainScore;
+
+  setTimeout(() => {
+    document.getElementById('kpiCO2Bar').style.width     = Math.max(0, co2Reduction) + '%';
+    document.getElementById('kpiCostBar').style.width    = Math.min(100, Math.abs(costSavings)) + '%';
+    document.getElementById('kpiSustainBar').style.width = Math.min(100, sustainScore) + '%';
+  }, 300);
+}
+
+/* ─── CHARTS ─── */
+function renderCharts(materials) {
+  const labels = materials.map(m => m.material_name);
+  const finals = materials.map(m => m.final_score);
+  const co2s   = materials.map(m => m.co2_score);
+  const costs  = materials.map(m => m.cost_score);
+  const colors = ['#40916c','#52b788','#74c69d','#95d5b2','#b7e4c7'];
+
+  if (barChart)   barChart.destroy();
+  if (lineChart)  lineChart.destroy();
+  if (radarChart) radarChart.destroy();
+
+  const cf = { family: 'DM Sans' };
+
+  barChart = new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Final Score', data: finals, backgroundColor: colors, borderRadius: 8, borderSkipped: false }] },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' Score: ' + c.parsed.y } } },
+      scales: {
+        y: { beginAtZero: false, min: 0, grid: { color: '#f0f0f0' }, ticks: { font: cf } },
+        x: { grid: { display: false }, ticks: { font: { ...cf, size: 11 } } }
+      }
+    }
+  });
+
+  lineChart = new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'CO₂ Score', data: co2s, borderColor: '#40916c', backgroundColor: 'rgba(64,145,108,.1)', tension: 0.4, pointRadius: 5, pointBackgroundColor: '#40916c', fill: true },
+        { label: 'Cost Score', data: costs, borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,.07)', tension: 0.4, pointRadius: 5, pointBackgroundColor: '#c9a84c', fill: true, borderDash: [5,3] }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { font: cf, usePointStyle: true } } },
+      scales: {
+        y: { beginAtZero: false, grid: { color: '#f0f0f0' }, ticks: { font: cf } },
+        x: { grid: { display: false }, ticks: { font: { ...cf, size: 11 } } }
+      }
+    }
+  });
+
+  const top3 = materials.slice(0, 3);
+  const rc = [
+    { border: '#40916c', bg: 'rgba(64,145,108,.15)' },
+    { border: '#c9a84c', bg: 'rgba(201,168,76,.12)' },
+    { border: '#0891b2', bg: 'rgba(8,145,178,.1)'   }
+  ];
+  radarChart = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['CO₂', 'Cost', 'Suitability'],
+      datasets: top3.map((m, i) => ({
+        label: m.material_name,
+        data: [m.co2_score, m.cost_score, m.suitability_score],
+        borderColor: rc[i].border, backgroundColor: rc[i].bg,
+        pointBackgroundColor: rc[i].border, borderWidth: 2.5, pointRadius: 4
+      }))
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { font: cf, usePointStyle: true } } },
+      scales: {
+        r: {
+          ticks: { stepSize: 10, font: { ...cf, size: 10 }, backdropColor: 'transparent' },
+          grid: { color: '#dde8e0' },
+          pointLabels: { font: { ...cf, size: 12 }, color: '#2d6a4f' }
+        }
+      }
+    }
+  });
+}
+
+/* ─── CLEAR ─── */
+function clearHistory() {
+  ['productCategory','fragilityLevel','shippingType'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  lastMaterials = []; lastInputs = {};
+  document.getElementById('resultsSection').style.display = 'none';
+  if (barChart)   barChart.destroy();
+  if (lineChart)  lineChart.destroy();
+  if (radarChart) radarChart.destroy();
+  ['kpiCO2Bar','kpiCostBar','kpiSustainBar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.width = '0%';
+  });
+}
+
+/* ─── TOAST ─── */
+function showToast(msg) {
+  const t = document.getElementById('exportToast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── EXPORT PDF ─── */
+function exportPDF() {
+  if (!lastMaterials.length) { alert('Please generate recommendations first.'); return; }
+
+  const { jsPDF } = window.jspdf;
+  const doc    = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageW  = doc.internal.pageSize.getWidth();
+  const margin = 15;
+  const now    = new Date().toLocaleString('en-IN');
+  let y = 0;
+
+  doc.setFillColor(26,61,43);
+  doc.rect(0, 0, pageW, 40, 'F');
+  doc.setTextColor(149,213,178); doc.setFontSize(7); doc.setFont('helvetica','normal');
+  doc.text('AI-POWERED SUSTAINABLE PACKAGING OPTIMIZATION SYSTEM', margin, 12);
+  doc.setTextColor(255,255,255); doc.setFontSize(13); doc.setFont('helvetica','bold');
+  doc.text('Eco Packaging Recommendation Report', margin, 23);
+  doc.setFontSize(8); doc.setFont('helvetica','normal'); doc.setTextColor(149,213,178);
+  doc.text('Generated: ' + now, margin, 31);
+  doc.text('Category: ' + lastInputs.cat + '  |  Fragility: ' + lastInputs.frag + '  |  Shipping: ' + lastInputs.ship, margin, 37);
+
+  y = 50;
+
+  doc.setTextColor(26,61,43); doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text('Business Intelligence Summary', margin, y); y += 3;
+  doc.setDrawColor(64,145,108); doc.setLineWidth(0.5); doc.line(margin, y, pageW - margin, y); y += 5;
+
+  const kpis = [
+    { label: 'CO2 Reduction',       val: document.getElementById('kpiCO2').textContent,     color: [64,145,108]  },
+    { label: 'Cost Savings',         val: document.getElementById('kpiCost').textContent,    color: [201,168,76]  },
+    { label: 'Sustainability Score', val: document.getElementById('kpiSustain').textContent, color: [8,145,178]   }
+  ];
+  const kpiW = (pageW - margin * 2 - 8) / 3;
+  kpis.forEach((k, i) => {
+    const x = margin + i * (kpiW + 4);
+    doc.setFillColor(...k.color);
+    doc.roundedRect(x, y, kpiW, 22, 3, 3, 'F');
+    doc.setTextColor(255,255,255); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text(k.label.toUpperCase(), x + 4, y + 7);
+    doc.setFontSize(13); doc.setFont('helvetica','bold');
+    doc.text(String(k.val), x + 4, y + 18);
+  });
+  y += 30;
+
+  doc.setTextColor(26,61,43); doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text('Top 5 Eco-Friendly Materials', margin, y); y += 4;
+
+  doc.autoTable({
+    startY: y,
+    head: [['Rank','Material Name','CO2 Score','Cost Score','Suitability','Final Score']],
+    body: lastMaterials.map((m, i) => [i+1, m.material_name, m.co2_score, m.cost_score, m.suitability_score, m.final_score]),
+    styles: { font: 'helvetica', fontSize: 9, cellPadding: 4 },
+    headStyles: { fillColor: [26,61,43], textColor: [149,213,178], fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [240,250,242] },
+    didParseCell: (d) => {
+      if (d.section === 'body' && d.row.index === 0) {
+        d.cell.styles.fillColor = [212,243,220];
+        d.cell.styles.fontStyle = 'bold';
+      }
+    },
+    margin: { left: margin, right: margin }
+  });
+
+  y = doc.lastAutoTable.finalY + 10;
+
+  if (barChart && y + 65 < 285) {
+    const img = document.getElementById('barChart').toDataURL('image/png');
+    doc.setFontSize(10); doc.setFont('helvetica','bold'); doc.setTextColor(26,61,43);
+    doc.text('Final Score Comparison Chart', margin, y); y += 4;
+    doc.addImage(img, 'PNG', margin, y, pageW - margin * 2, 60);
+    y += 66;
+  }
+
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    const ph = doc.internal.pageSize.height;
+    doc.setFillColor(26,61,43); doc.rect(0, ph - 12, pageW, 12, 'F');
+    doc.setTextColor(149,213,178); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text('AI-Powered Sustainable Packaging Optimization System  |  Confidential Report', margin, ph - 5);
+    doc.text('Page ' + i + ' of ' + totalPages, pageW - margin, ph - 5, { align: 'right' });
+  }
+
+  doc.save('EcoPackaging_Report_' + lastInputs.cat + '_' + Date.now() + '.pdf');
+  showToast('PDF exported successfully!');
+}
+
+/* ─── EXPORT EXCEL ─── */
+function exportExcel() {
+  if (!lastMaterials.length) { alert('Please generate recommendations first.'); return; }
+
+  const wb  = XLSX.utils.book_new();
+  const now = new Date().toLocaleString('en-IN');
+
+  const ws1 = XLSX.utils.aoa_to_sheet([
+    ['AI-Powered Sustainable Packaging Optimization System'],
+    ['Report Generated', now],
+    [],
+    ['INPUTS'],
+    ['Product Category', lastInputs.cat],
+    ['Fragility Level',  lastInputs.frag],
+    ['Shipping Type',    lastInputs.ship],
+    [],
+    ['KPI', 'Value'],
+    ['CO2 Reduction',        document.getElementById('kpiCO2').textContent],
+    ['Cost Savings',         document.getElementById('kpiCost').textContent],
+    ['Sustainability Score', document.getElementById('kpiSustain').textContent]
+  ]);
+  ws1['!cols'] = [{ wch: 30 }, { wch: 24 }];
+  XLSX.utils.book_append_sheet(wb, ws1, 'Report Summary');
+
+  const ws2 = XLSX.utils.aoa_to_sheet([
+    ['Rank','Material Name','CO2 Score','Cost Score','Suitability Score','Final Score'],
+    ...lastMaterials.map((m, i) => [i+1, m.material_name, m.co2_score, m.cost_score, m.suitability_score, m.final_score])
+  ]);
+  ws2['!cols'] = [{ wch: 6 },{ wch: 24 },{ wch: 12 },{ wch: 12 },{ wch: 18 },{ wch: 12 }];
+  XLSX.utils.book_append_sheet(wb, ws2, 'Top 5 Materials');
+
+  XLSX.writeFile(wb, 'EcoPackaging_Report_' + lastInputs.cat + '_' + Date.now() + '.xlsx');
+  showToast('Excel exported successfully!');
+}
+</script>
+</body>
+</html>
